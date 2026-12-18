@@ -8,7 +8,7 @@
       "description": "The Catppuccin pastel palette in all four flavours (Latte, Frappé, Macchiato and Mocha), each with all 14 accent colours.",
       "author": "Benjii <463702169443368970>",
       "channels": {
-        "latest": "1.3.2"
+        "latest": "1.3.3"
       },
       "versions": {
         "1.1.0": {
@@ -106,6 +106,22 @@
               "version": ">=1.0.1 <2"
             }
           }
+        },
+        "1.3.3": {
+          "url": "https://plugins.benjiisworld.com/pool/benjii.dev.theme.catppuccin@1.3.3.zip",
+          "sha256": "fd33b19710ef33e54fc00ae2e08fc5bc7792b3afcf3496146864f0faa5792072",
+          "size": 30863,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": ">=352.2"
+            },
+            "valenced.api.themes": {
+              "version": ">=1.0.1 <2"
+            }
+          }
         }
       }
     },
@@ -114,7 +130,7 @@
       "description": "Plum and coral, over an anime sunset beneath a ringed planet.",
       "author": "Benjii <463702169443368970>",
       "channels": {
-        "latest": "1.1.7"
+        "latest": "1.1.12"
       },
       "versions": {
         "1.1.0": {
@@ -137,6 +153,22 @@
           "url": "https://plugins.benjiisworld.com/pool/benjii.dev.theme.celestia@1.1.1.zip",
           "sha256": "363387da2ad8cec45cf9c13b00886b8636435dae6c120a47d96e103a40b22a92",
           "size": 193143,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": ">=352.2"
+            },
+            "valenced.api.themes": {
+              "version": ">=1.0.1 <2"
+            }
+          }
+        },
+        "1.1.12": {
+          "url": "https://plugins.benjiisworld.com/pool/benjii.dev.theme.celestia@1.1.12.zip",
+          "sha256": "99e7b794a62e1c32de24e0332fbf5f1ce7ff7d56f3ed21874031fa327ba232b2",
+          "size": 195659,
           "dependencies": {
             "valenced.api": {
               "version": ">=1 <2"
@@ -252,7 +284,7 @@
       "description": "Warm forest greens on soft dark or parchment backgrounds, in hard, medium and soft contrast.",
       "author": "Benjii <463702169443368970>",
       "channels": {
-        "latest": "1.0.1"
+        "latest": "1.0.6"
       },
       "versions": {
         "1.0.0": {
@@ -286,6 +318,22 @@
               "version": ">=1.0.1 <2"
             }
           }
+        },
+        "1.0.6": {
+          "url": "https://plugins.benjiisworld.com/pool/benjii.dev.theme.everforest@1.0.6.zip",
+          "sha256": "b764d2444b3e7a80a28d6212afae00856cbcabe6da7816b2c427d2f91412a633",
+          "size": 53204,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": ">=352.2"
+            },
+            "valenced.api.themes": {
+              "version": ">=1.0.1 <2"
+            }
+          }
         }
       }
     },
@@ -294,7 +342,7 @@
       "description": "Midnight snowfall: near-black surfaces with frosted white accents, over a falling-snow background.",
       "author": "Benjii <463702169443368970>",
       "channels": {
-        "latest": "1.1.7"
+        "latest": "1.1.12"
       },
       "versions": {
         "1.1.0": {
@@ -317,6 +365,22 @@
           "url": "https://plugins.benjiisworld.com/pool/benjii.dev.theme.frostfall@1.1.1.zip",
           "sha256": "5d8f000902b1d45802be4438955c46e89a508575d3516e80d14cb50b7070ce22",
           "size": 248682,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": ">=352.2"
+            },
+            "valenced.api.themes": {
+              "version": ">=1.0.1 <2"
+            }
+          }
+        },
+        "1.1.12": {
+          "url": "https://plugins.benjiisworld.com/pool/benjii.dev.theme.frostfall@1.1.12.zip",
+          "sha256": "8594344577dbe50136157887f32a995c81658561282441be5f47a01ecfe23af4",
+          "size": 251197,
           "dependencies": {
             "valenced.api": {
               "version": ">=1 <2"
@@ -432,7 +496,7 @@
       "description": "Navy and rain-lit cyan, over an anime night of blue rain beneath a crescent moon.",
       "author": "Benjii <463702169443368970>",
       "channels": {
-        "latest": "1.1.7"
+        "latest": "1.1.12"
       },
       "versions": {
         "1.1.0": {
@@ -455,6 +519,22 @@
           "url": "https://plugins.benjiisworld.com/pool/benjii.dev.theme.nocturne@1.1.1.zip",
           "sha256": "7dd5238d1cc86f5bca88c3ae3159c4f637c7bc2238e4a93718af60b4c904db71",
           "size": 133321,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": ">=352.2"
+            },
+            "valenced.api.themes": {
+              "version": ">=1.0.1 <2"
+            }
+          }
+        },
+        "1.1.12": {
+          "url": "https://plugins.benjiisworld.com/pool/benjii.dev.theme.nocturne@1.1.12.zip",
+          "sha256": "1824e30f05b8d03554fa5e56356cbd42411a48dff9576ce647c38a26f572dd40",
+          "size": 135842,
           "dependencies": {
             "valenced.api": {
               "version": ">=1 <2"
@@ -570,7 +650,7 @@
       "description": "Pure black for OLED screens, with hairline borders and quiet silver accents.",
       "author": "Benjii <463702169443368970>",
       "channels": {
-        "latest": "1.1.7"
+        "latest": "1.1.8"
       },
       "versions": {
         "1.1.0": {
@@ -700,6 +780,22 @@
               "version": ">=1.0.1 <2"
             }
           }
+        },
+        "1.1.8": {
+          "url": "https://plugins.benjiisworld.com/pool/benjii.dev.theme.obsidian@1.1.8.zip",
+          "sha256": "dc308f3a590c7b8772f4a943f9e63c14d920f9cf1b95f9ab20b4ca227ae2794b",
+          "size": 29077,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": ">=352.2"
+            },
+            "valenced.api.themes": {
+              "version": ">=1.0.1 <2"
+            }
+          }
         }
       }
     },
@@ -708,7 +804,7 @@
       "description": "A cozy, calm anime theme: cream manga paper, ink lines and sakura pastels, with a soft night version.",
       "author": "Benjii <463702169443368970>",
       "channels": {
-        "latest": "1.1.7"
+        "latest": "1.1.12"
       },
       "versions": {
         "1.1.0": {
@@ -731,6 +827,22 @@
           "url": "https://plugins.benjiisworld.com/pool/benjii.dev.theme.sakura@1.1.1.zip",
           "sha256": "a1c799fea3c2b01e9e6f30f3865b41d9b723e82d9911d2cbf925b76b14fdb550",
           "size": 355809,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": ">=352.2"
+            },
+            "valenced.api.themes": {
+              "version": ">=1.0.1 <2"
+            }
+          }
+        },
+        "1.1.12": {
+          "url": "https://plugins.benjiisworld.com/pool/benjii.dev.theme.sakura@1.1.12.zip",
+          "sha256": "b6682fc8c4c3406e1d001c0e06d70a0bd25ba559bcc7b8af965ddd82fba9382c",
+          "size": 358327,
           "dependencies": {
             "valenced.api": {
               "version": ">=1 <2"
@@ -846,7 +958,7 @@
       "description": "Deep navy, electric blue and soft magenta, in the Night, Storm, Moon and Day variants.",
       "author": "Benjii <463702169443368970>",
       "channels": {
-        "latest": "1.0.1"
+        "latest": "1.0.6"
       },
       "versions": {
         "1.0.0": {
@@ -880,6 +992,22 @@
               "version": ">=1.0.1 <2"
             }
           }
+        },
+        "1.0.6": {
+          "url": "https://plugins.benjiisworld.com/pool/benjii.dev.theme.tokyonight@1.0.6.zip",
+          "sha256": "e0385c05aae9a928e00c10894e62a2e42b3fdd4c7e833021748e57e23dc05a9a",
+          "size": 67406,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": ">=352.2"
+            },
+            "valenced.api.themes": {
+              "version": ">=1.0.1 <2"
+            }
+          }
         }
       }
     },
@@ -892,13 +1020,26 @@
       ],
       "icon": "ChatIcon",
       "channels": {
-        "latest": "1.0.0"
+        "latest": "1.0.1"
       },
       "versions": {
         "1.0.0": {
           "url": "https://plugins.benjiisworld.com/pool/dev.benjii.better-chatbox@1.0.0.zip",
           "sha256": "201db94801020f6535cbfd025617cf9013943c010f107f52699c3ecd40b1936d",
           "size": 20872,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
+        },
+        "1.0.1": {
+          "url": "https://plugins.benjiisworld.com/pool/dev.benjii.better-chatbox@1.0.1.zip",
+          "sha256": "ea83e83df12c6acf09345e29fd4901fa7efbd6ebd91dbb044da998ca336ad382",
+          "size": 20870,
           "dependencies": {
             "valenced.api": {
               "version": ">=1 <2"
@@ -956,7 +1097,7 @@
       "author": "Benjii <463702169443368970>",
       "icon": "SettingsIcon",
       "channels": {
-        "latest": "1.0.4"
+        "latest": "1.0.5"
       },
       "versions": {
         "1.0.0": {
@@ -1002,6 +1143,19 @@
           "url": "https://plugins.benjiisworld.com/pool/dev.benjii.collapsible-ui@1.0.4.zip",
           "sha256": "49c3aaf456d9e323470dfae2375a272656179cff298bdb799da3ba1c382d3a45",
           "size": 24475,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
+        },
+        "1.0.5": {
+          "url": "https://plugins.benjiisworld.com/pool/dev.benjii.collapsible-ui@1.0.5.zip",
+          "sha256": "7ff4b0d11f6b46549f7a24410acd1f078b3dc570392ca36555d19a75a07905b5",
+          "size": 24582,
           "dependencies": {
             "valenced.api": {
               "version": ">=1 <2"
@@ -1422,7 +1576,7 @@
       ],
       "icon": "ServersIcon",
       "channels": {
-        "latest": "1.0.10"
+        "latest": "1.0.11"
       },
       "versions": {
         "1.0.0": {
@@ -1442,6 +1596,19 @@
           "url": "https://plugins.benjiisworld.com/pool/dev.benjii.server-drawer@1.0.10.zip",
           "sha256": "b54ec16646165011bcfc8fb4c7c73ec71379dbb8dec4e879f45e5670a49663da",
           "size": 38167,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
+        },
+        "1.0.11": {
+          "url": "https://plugins.benjiisworld.com/pool/dev.benjii.server-drawer@1.0.11.zip",
+          "sha256": "f59a33a065d0cd01ef952f5e21a3c6482032d8398d20d4bc6c0155bc96254fc6",
+          "size": 38252,
           "dependencies": {
             "valenced.api": {
               "version": ">=1 <2"
