@@ -3,8 +3,8 @@
 import { fixChatBackground } from '../../../shared/chat-background'
 import { OwnProfileSettings } from '../../../shared/own-profile-setting'
 import { themeOwnProfile } from '../../../shared/own-profile-theme'
+import { lazyColors, wallpaperPlacement } from '../../../shared/theme-kit'
 import type { OwnProfileStorage } from '../../../shared/own-profile-theme'
-import { lazyColors } from '../../../shared/theme-kit'
 import type { Look, Palette, Tone } from '../../../shared/theme-kit'
 
 // Sampled from the background: deep navy sky fading to rain-lit cyan.
@@ -182,6 +182,7 @@ export default plugin<{ jsonStorage: OwnProfileStorage }>({
 			description:
 				'A quiet walk through blue rain under a crescent moon, or a rain-washed sky on Light.',
 			background: {
+				...wallpaperPlacement,
 				path: 'assets/moonlit-rain.webp',
 				opacity: 0.31,
 				dimming: 0,

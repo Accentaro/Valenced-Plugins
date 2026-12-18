@@ -3,7 +3,7 @@
 import { accentTheme } from '../../../shared/accent-theme'
 import { fixChatBackground } from '../../../shared/chat-background'
 import { themeOwnProfile } from '../../../shared/own-profile-theme'
-import { mix, themeColors } from '../../../shared/theme-kit'
+import { mix, themeColors, wallpaperPlacement } from '../../../shared/theme-kit'
 import type { AccentStorage } from '../../../shared/accent-theme'
 import type { Look, Palette, Tone } from '../../../shared/theme-kit'
 
@@ -353,6 +353,7 @@ export default plugin<{ jsonStorage: AccentStorage<Accent> }>({
 				description: about,
 				// Drawn for this theme in the Tokyo Night palette: a rainy neon alley at night.
 				background: {
+					...wallpaperPlacement,
 					path: 'assets/neon-alley.webp',
 					opacity: 0.38,
 					dimming: 0,

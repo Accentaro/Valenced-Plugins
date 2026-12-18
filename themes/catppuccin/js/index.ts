@@ -3,6 +3,7 @@
 import { themeOwnProfile } from '../../../shared/own-profile-theme'
 import type { OwnProfileStorage } from '../../../shared/own-profile-theme'
 import { mix, themeColors } from '../../../shared/theme-kit'
+import { themeYouBarShade } from '../../../shared/you-bar-shade'
 import Settings from './settings'
 import type { JsonStorage } from '@valenced/json-storage'
 import type { ThemeColors } from '@valenced/themes-api/types'
@@ -397,6 +398,7 @@ export default plugin<{ jsonStorage: CatppuccinStorage }>({
 	},
 	// Valenced only opens the settings page of started plugins.
 	start(api) {
+		themeYouBarShade(api as never)
 		themeOwnProfile(api as never)
 	},
 	SettingsComponent: Settings,

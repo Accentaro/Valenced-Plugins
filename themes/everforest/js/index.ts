@@ -3,7 +3,7 @@
 import { accentTheme } from '../../../shared/accent-theme'
 import { fixChatBackground } from '../../../shared/chat-background'
 import { themeOwnProfile } from '../../../shared/own-profile-theme'
-import { mix, themeColors } from '../../../shared/theme-kit'
+import { mix, themeColors, wallpaperPlacement } from '../../../shared/theme-kit'
 import type { AccentStorage } from '../../../shared/accent-theme'
 import type { Look, Palette, Tone } from '../../../shared/theme-kit'
 
@@ -336,6 +336,7 @@ export default plugin<{ jsonStorage: AccentStorage<Accent> }>({
 				description: `${about} Everforest Light on Light.`,
 				// Drawn for this theme in the Everforest palette: pines fading into morning mist.
 				background: {
+					...wallpaperPlacement,
 					path: 'assets/misty-pines.webp',
 					opacity: 0.42,
 					dimming: 0,

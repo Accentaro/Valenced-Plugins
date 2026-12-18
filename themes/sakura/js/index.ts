@@ -3,8 +3,8 @@
 import { fixChatBackground } from '../../../shared/chat-background'
 import { OwnProfileSettings } from '../../../shared/own-profile-setting'
 import { themeOwnProfile } from '../../../shared/own-profile-theme'
+import { lazyColors, wallpaperPlacement } from '../../../shared/theme-kit'
 import type { OwnProfileStorage } from '../../../shared/own-profile-theme'
-import { lazyColors } from '../../../shared/theme-kit'
 import type { Look, Palette, Tone } from '../../../shared/theme-kit'
 
 const ink = '#2d2a32'
@@ -184,6 +184,7 @@ export default plugin<{ jsonStorage: OwnProfileStorage }>({
 			// "Kitchen, Sakura, Sunny" by Tangereni on Pixabay (Pixabay Content License):
 			// https://pixabay.com/illustrations/kitchen-sakura-sunny-vibe-tree-8544377/
 			background: {
+				...wallpaperPlacement,
 				path: 'assets/sakura-kitchen.webp',
 				// A soft blur keeps the busy kitchen readable behind text.
 				opacity: 0.24,

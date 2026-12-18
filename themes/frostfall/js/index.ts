@@ -3,8 +3,8 @@
 import { fixChatBackground } from '../../../shared/chat-background'
 import { OwnProfileSettings } from '../../../shared/own-profile-setting'
 import { themeOwnProfile } from '../../../shared/own-profile-theme'
+import { lazyColors, wallpaperPlacement } from '../../../shared/theme-kit'
 import type { OwnProfileStorage } from '../../../shared/own-profile-theme'
-import { lazyColors } from '../../../shared/theme-kit'
 import type { Look, Palette, Tone } from '../../../shared/theme-kit'
 
 // Sampled from the background: near-black with a cold slate cast, and frost on everything raised.
@@ -178,6 +178,7 @@ export default plugin<{ jsonStorage: OwnProfileStorage }>({
 			description:
 				'Soft snow drifting through a black night, or a bright snow day on Light.',
 			background: {
+				...wallpaperPlacement,
 				path: 'assets/first-snow.webp',
 				opacity: 0.7,
 				dimming: 0,

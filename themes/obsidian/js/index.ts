@@ -4,6 +4,7 @@ import { OwnProfileSettings } from '../../../shared/own-profile-setting'
 import { themeOwnProfile } from '../../../shared/own-profile-theme'
 import type { OwnProfileStorage } from '../../../shared/own-profile-theme'
 import { lazyColors } from '../../../shared/theme-kit'
+import { themeYouBarShade } from '../../../shared/you-bar-shade'
 import type { Look, Palette, Tone } from '../../../shared/theme-kit'
 
 // Every surface is pure black, or pure white on Light. Panels, cards and menus are told apart by
@@ -170,6 +171,7 @@ export default plugin<{ jsonStorage: OwnProfileStorage }>({
 	jsonStorage: { load: true, default: {} },
 	SettingsComponent: OwnProfileSettings,
 	start(api) {
+		themeYouBarShade(api as never)
 		themeOwnProfile(api as never)
 	},
 	preInit({ themes }) {

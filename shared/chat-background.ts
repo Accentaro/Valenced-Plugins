@@ -1,6 +1,7 @@
+import { themeYouBarShade } from './you-bar-shade'
 import type { PluginApi } from '@valenced/plugins/types'
-import type { ThemesState } from '@valenced/themes-api/types'
-import type { ReactElement } from 'react'
+import type { ThemeBase, ThemesState } from '@valenced/themes-api/types'
+import type { ReactElement, ReactNode } from 'react'
 import type { StyleProp, ViewProps, ViewStyle } from 'react-native'
 
 interface RootThemeContextModule {
@@ -32,7 +33,15 @@ interface ChatInputScrimModule {
 		gradientHeight?: number
 		inline?: boolean
 		scrimBase?: string
-	}): ReactElement<{ style: StyleProp<ViewStyle> }>
+	}): ReactElement<{ style: StyleProp<ViewStyle>; children?: ReactNode }>
+}
+
+interface ChatInputGuardModule {
+	default(...args: unknown[]): ReactElement<{ children?: ReactNode }> | null
+}
+
+type ScopedThemesState = ThemesState & {
+	background?: { areas?: { chat?: boolean } }
 }
 
 export interface ChatBackgroundOptions {
@@ -44,11 +53,13 @@ export function fixChatBackground(
 	api: PluginApi,
 	options: ChatBackgroundOptions = {},
 ) {
+	themeYouBarShade(api)
 	const { cleanup, plugin, unscoped } = api
 	const { modules, patcher, react } = unscoped
 	const { native, finders } = modules
-	const { withProps } = finders.filters
-	let selected: ThemesState = JSON.parse(
+	const { withName, withProps } = finders.filters
+	const { View, StyleSheet } = react.ReactNative
+	let selected: ScopedThemesState = JSON.parse(
 		native.callNativeMethodSync('valenced.themes.getState', []),
 	)
 	const active = () =>
@@ -56,6 +67,17 @@ export function fixChatBackground(
 		(selected.background?.source === 'custom'
 			? Boolean(selected.background.path)
 			: selected.background?.source !== 'none')
+	const chatWallpaperActive = () => {
+		const areas = selected.background?.areas
+		return active() && (!areas || areas.chat === true)
+	}
+	const composerColor = () => {
+		const { ThemeStore } = unscoped.discord.flux.Stores
+		if (!('theme' in ThemeStore)) return
+		const base = ThemeStore.theme as ThemeBase
+		return selected.colors?.values.semantic?.[base]
+			?.MOBILE_TYPING_INDICATOR_BACKGROUND_DEFAULT
+	}
 
 	cleanup(
 		finders.getModules(
@@ -126,27 +148,94 @@ export function fixChatBackground(
 			module => {
 				cleanup(
 					patcher.after(module, 'ChatInputScrimGradient', result => {
-						if (!active()) return result
-						// Overlap the solid background to cover the pixel-rounding seam.
+						if (!chatWallpaperActive()) return result
+						if (options.seamless)
+							return react.React.cloneElement(result, {
+								style: [result.props.style, { opacity: 0 }],
+							})
+						const backgroundColor = composerColor()
+						if (!backgroundColor || !Array.isArray(result.props.children))
+							return result
 						return react.React.cloneElement(result, {
-							style: [
-								result.props.style,
-								{
-									transform: [
-										{ translateY: react.ReactNative.StyleSheet.hairlineWidth },
-									],
-								},
-								// Seamless: no scrim fading the messages into the chat box.
-								options.seamless && { opacity: 0 },
-							],
+							children: result.props.children.map(child => {
+								if (
+									!react.React.isValidElement<
+										ViewProps & { colors?: string[] }
+									>(child)
+								)
+									return child
+								if (Array.isArray(child.props.colors))
+									return react.React.cloneElement(child, {
+										style: [child.props.style, { opacity: 0 }],
+									})
+								const style = StyleSheet.flatten(child.props.style)
+								return child.type === View &&
+									style?.flex === 1 &&
+									style.backgroundColor
+									? react.React.cloneElement(child, {
+											style: [child.props.style, { backgroundColor }],
+										})
+									: child
+							}),
 						})
 					}),
 				)
 			},
 			{ cached: true },
 		),
+		finders.getModules(
+			withName('ChatInputGuardWrapper'),
+			module => {
+				const guard = module as ChatInputGuardModule
+				cleanup(
+					patcher.after(guard, 'default', result => {
+						if (
+							!chatWallpaperActive() ||
+							!Array.isArray(result?.props.children)
+						)
+							return result
+						const backgroundColor = options.seamless
+							? 'transparent'
+							: composerColor()
+						if (!backgroundColor) return result
+						const children = result.props.children
+						const backdrop = children.find(
+							(child): child is ReactElement<ViewProps> => {
+								if (
+									!react.React.isValidElement<ViewProps>(child) ||
+									child.type !== View ||
+									child.props.pointerEvents !== 'none' ||
+									child.props.children != null
+								)
+									return false
+								const style = StyleSheet.flatten(child.props.style)
+								return (
+									style?.position === 'absolute' &&
+									style.top === 0 &&
+									style.bottom === 0 &&
+									style.left === 0 &&
+									style.right === 0 &&
+									typeof style.backgroundColor === 'string'
+								)
+							},
+						)
+						if (!backdrop) return result
+						return react.React.cloneElement(result, {
+							children: children.map(child =>
+								child === backdrop
+									? react.React.cloneElement(backdrop, {
+											style: [backdrop.props.style, { backgroundColor }],
+										})
+									: child,
+							),
+						})
+					}),
+				)
+			},
+			{ cached: true, returnNamespace: true },
+		),
 	)
-	if (options.seamless) seeThroughChatInput(api, active)
+	if (options.seamless) seeThroughChatInput(api, chatWallpaperActive)
 }
 
 /** `rgb(r,g,b)` or `#rrggbb` as lowercase `#rrggbb`. */

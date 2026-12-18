@@ -11,6 +11,11 @@
 import { AshColors, LightColors } from './discord-defaults'
 import type { ThemeColors } from '@valenced/themes-api/types'
 
+// Scoped Themes uses this placement when no user background override is set.
+export const wallpaperPlacement = {
+	areas: { serverlist: true, chat: true, settings: true },
+} as const
+
 export interface Palette {
 	// Surfaces, back to front.
 	/** Server rail and the darkest frame. */

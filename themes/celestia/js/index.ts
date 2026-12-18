@@ -3,8 +3,8 @@
 import { fixChatBackground } from '../../../shared/chat-background'
 import { OwnProfileSettings } from '../../../shared/own-profile-setting'
 import { themeOwnProfile } from '../../../shared/own-profile-theme'
+import { lazyColors, wallpaperPlacement } from '../../../shared/theme-kit'
 import type { OwnProfileStorage } from '../../../shared/own-profile-theme'
-import { lazyColors } from '../../../shared/theme-kit'
 import type { Look, Palette, Tone } from '../../../shared/theme-kit'
 
 // Sampled from the background: plum night sky warming to a coral horizon.
@@ -179,6 +179,7 @@ export default plugin<{ jsonStorage: OwnProfileStorage }>({
 			description:
 				'A ringed planet rising over a coral sunset, or a peach dawn on Light.',
 			background: {
+				...wallpaperPlacement,
 				path: 'assets/saturn-dusk.webp',
 				opacity: 0.35,
 				dimming: 0,
