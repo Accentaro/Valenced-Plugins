@@ -8,6 +8,10 @@ import { withProps } from '@valenced/modules/finders/filters'
 import { after, before } from '@valenced/patcher'
 import React from 'react'
 import * as Native from 'react-native'
+import {
+	getLeftPanelChildren,
+	replaceLeftPanelChildren,
+} from '../../shared/left-panel'
 import { computeGuildDockSpecs } from './data'
 import { patchFocusMenu } from './focus'
 import SettingsComponent, { DefaultSettings } from './settings'
@@ -336,34 +340,32 @@ export function transformLeftPanelContent(
 	dockHeight: number,
 	focused = false,
 ) {
-	const [, content] = rendered.props.children
-	return React.cloneElement(rendered, {
-		children: [
-			// Native children have initialized before this replacement mounts.
-			null,
-			React.cloneElement(content, {
-				style: [
-					content.props.style,
-					focused && { filter: [{ blur: 12 }] },
-					{
-						bottom: dockHeight,
-						left: 0,
-						right: 0,
-						width: '100%',
-						borderLeftWidth: 0,
-					},
-				],
-			}),
-			dock,
-		],
-	})
+	const panel = getLeftPanelChildren(rendered)
+	if (!panel) return rendered
+	const [, content] = panel.children
+	return replaceLeftPanelChildren(rendered, panel.layer, [
+		// Native children have initialized before this replacement mounts.
+		null,
+		React.cloneElement(content, {
+			style: [
+				content.props.style,
+				focused && { filter: [{ blur: 12 }] },
+				{
+					bottom: dockHeight,
+					left: 0,
+					right: 0,
+					width: '100%',
+					borderLeftWidth: 0,
+				},
+			],
+		}),
+		dock,
+	])
 }
 
 function isNativePanel(element: React.ReactNode): element is t.NativePanel {
 	return (
 		React.isValidElement<{ children?: React.ReactNode }>(element) &&
-		Array.isArray(element.props.children) &&
-		element.props.children.length === 2 &&
-		React.isValidElement(element.props.children[1])
+		getLeftPanelChildren(element) !== undefined
 	)
 }

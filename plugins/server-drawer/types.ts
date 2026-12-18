@@ -9,7 +9,6 @@ import type {
 	LayoutRectangle,
 	NativeSyntheticEvent,
 	StyleProp,
-	ViewProps,
 	ViewStyle,
 } from 'react-native'
 import type { NativeContextMenu } from './native'
@@ -294,7 +293,7 @@ export interface NativePanEvent {
 }
 
 export type NativePanel = ReactElement<{
-	children: [ReactNode, ReactElement<ViewProps>, ReactNode?]
+	children?: ReactNode
 }>
 
 export interface FolderOverlayProps {

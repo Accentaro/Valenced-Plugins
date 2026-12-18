@@ -8,13 +8,16 @@ import { afterJSX } from '@valenced/react/jsx-runtime'
 import {
 	cloneElement,
 	createContext,
-	isValidElement,
 	use,
 	useEffect,
 	useMemo,
 	useSyncExternalStore,
 } from 'react'
 import { Animated, Platform, View } from 'react-native'
+import {
+	getLeftPanelChildren,
+	replaceLeftPanelChildren,
+} from '../../../shared/left-panel'
 import { barHapticFeedback } from './PullHandle'
 import { defaults } from './Settings'
 import type { PluginApi } from '@valenced/plugins/types'
@@ -236,14 +239,9 @@ export function registerGuildbar({
 		useEffect(() => () => panel?.disallowGesture.set(false), [panel])
 		if (!running || !enabled || !library || !gestures || width === undefined)
 			return tree
-		const children = tree.props.children
-		if (
-			!Array.isArray(children) ||
-			children.length !== 2 ||
-			!isValidElement<ViewProps>(children[1])
-		)
-			return tree
-		const [rail, content] = children
+		const panelChildren = getLeftPanelChildren(tree)
+		if (!panelChildren) return tree
+		const [rail, content] = panelChildren.children
 		const area = (
 			child: ReactNode,
 			hide: boolean,
@@ -272,9 +270,7 @@ export function registerGuildbar({
 		)
 		return (
 			<Collapsed value={position}>
-				{cloneElement(
-					tree,
-					{},
+				{replaceLeftPanelChildren(tree, panelChildren.layer, [
 					area(rail, true, {
 						position: 'absolute',
 						left: -width * position,
@@ -295,7 +291,7 @@ export function registerGuildbar({
 						},
 						area(content.props.children, false, { flex: 1 }),
 					),
-				)}
+				])}
 			</Collapsed>
 		)
 	}
