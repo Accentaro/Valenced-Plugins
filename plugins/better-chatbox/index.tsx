@@ -101,10 +101,8 @@ export default plugin<{ jsonStorage: Settings }>({
 						instead(chatInput, 'type', function (args, original) {
 							const tree = Reflect.apply(original, this, args)
 							deps ??= resolve()
-							if (!deps) {
-								report('The chatbox is unavailable.')
-								return tree
-							}
+							// Discord can mount the composer before its lazy dependencies are ready.
+							if (!deps) return tree
 							const { actions, flux, avatar } = deps
 							const path = pathTo(tree, el => (el.type as unknown) === actions)
 							const row = path && closest(path, s => s.flexDirection === 'row')
