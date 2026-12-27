@@ -3,6 +3,7 @@ import { onFluxEventDispatched, Stores } from '@valenced/discord/flux'
 import { getModules } from '@valenced/modules/finders'
 import { withProps } from '@valenced/modules/finders/filters'
 import { instead } from '@valenced/patcher'
+import type { DiscordModules } from '@valenced/discord/types'
 
 interface ChatInputs {
 	getBestActiveInputForChannelId(
@@ -39,8 +40,9 @@ interface ChannelStore {
 	getChannel(channelId: string): object | undefined
 }
 
-// The GIF picker clears replies even when its send is intercepted.
-const replyGuardMs = 750
+// Intercepting sendMessage leaves the picker's DELETE_PENDING_REPLY active.
+// Consume one matching delete or expire quickly so manual cancels still work.
+const replyGuardMs = 150
 
 export default plugin({
 	start({ cleanup, plugin }) {
@@ -63,13 +65,14 @@ export default plugin({
 			reference: MessageReference | undefined,
 			shouldMention: boolean | undefined,
 		) {
-			const replies = Stores.PendingReplyStore as unknown as PendingReplyStore
+			const replies =
+				Stores.PendingReplyStore as DiscordModules.Flux.Store<PendingReplyStore>
 			if (!replies.getPendingReply(channelId) && reference?.message_id) {
 				const message = (
-					Stores.MessageStore as unknown as MessageStore
+					Stores.MessageStore as DiscordModules.Flux.Store<MessageStore>
 				).getMessage(reference.channel_id ?? channelId, reference.message_id)
 				const channel = (
-					Stores.ChannelStore as unknown as ChannelStore
+					Stores.ChannelStore as DiscordModules.Flux.Store<ChannelStore>
 				).getChannel(channelId)
 				if (message && channel)
 					Dispatcher.dispatch({
