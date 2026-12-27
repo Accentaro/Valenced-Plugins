@@ -7,7 +7,7 @@ import { lookupModule } from '@valenced/modules/finders'
 import { withProps } from '@valenced/modules/finders/filters'
 import { instead } from '@valenced/patcher'
 import { cloneElement, isValidElement } from 'react'
-import { StyleSheet } from 'react-native'
+import { StyleSheet, View } from 'react-native'
 import ChatboxAvatar from './ChatboxAvatar'
 import ChatboxSurface from './ChatboxSurface'
 import SettingsComponent, { defaults } from './Settings'
@@ -24,6 +24,7 @@ type Element = ReactElement<{
 	sendIndex?: number
 	sendButton?: ReactElement
 	verticalPadding?: number
+	horizontalPadding?: number
 	contextContent?: ReactNode[]
 	onTextFlushed?: unknown
 	onRequestSend?: unknown
@@ -170,58 +171,75 @@ export default plugin<{ jsonStorage: Settings }>({
 								avatar,
 								onError,
 							}
-							const icon = (
-								<ChatboxAvatar
-									key="vc-better-chatbox-avatar"
-									{...avatarProps}
-								/>
-							)
 							const expressive = path.find(el => el.props.node === row)?.props
 							if (expressive && typeof expressive.sendIndex === 'number') {
-								// ComposerRow pulls the send button out before rendering the row.
-								// Keep it separate and draw the background inside the padded pill.
+								// Material You owns the context bar,
+								// measures the original row and extracts the send button.
 								const {
 									sendIndex,
-									contextContent,
 									verticalPadding = 0,
+									horizontalPadding = 0,
 								} = expressive
-								const buttonHeight =
-									Tokens.default.modules.mobile.CHAT_INPUT_SEND_BUTTON_HEIGHT
-								// Use the native icon slot while the send button is being measured.
-								const radius =
-									(Number.isFinite(buttonHeight) && buttonHeight > 0
-										? buttonHeight
-										: 26) /
-										2 +
-									verticalPadding
 								const children = toArray(row.props.children)
-								const controls = children.filter(
-									(_, index) => index !== sendIndex,
+								let hasContext = false
+								// A theme can give the native reply strip its own opaque background.
+								// Clip only that strip, leaving the editor and send control untouched.
+								expressive.contextContent = expressive.contextContent?.map(
+									child => {
+										if (
+											!isValidElement<{
+												pendingReply?: unknown
+												pendingEdit?: unknown
+											}>(child) ||
+											!(child.props.pendingReply || child.props.pendingEdit)
+										)
+											return child
+										hasContext = true
+										return (
+											<View
+												key={child.key ?? 'vc-better-chatbox-context'}
+												style={{ borderRadius: 100, overflow: 'hidden' }}
+											>
+												{child}
+											</View>
+										)
+									},
 								)
+								const topInset = hasContext ? verticalPadding / 2 : 0
+								const token =
+									Tokens.default.modules.mobile.CHAT_INPUT_SEND_BUTTON_HEIGHT
+								const height = Number.isFinite(token) && token > 0 ? token : 26
 								expressive.node = cloneElement(row, {}, [
 									<ChatboxSurface
 										key="vc-better-chatbox-contents"
 										storage={jsonStorage}
+										radius={height / 2 + verticalPadding}
+										insets={{
+											horizontal: horizontalPadding,
+											top: verticalPadding - topInset,
+											vertical: verticalPadding,
+										}}
 									>
-										{icon}
-										{controls}
+										<ChatboxAvatar
+											key="vc-better-chatbox-avatar"
+											{...avatarProps}
+											expressiveInset={topInset}
+										/>
+										{children.filter((_, index) => index !== sendIndex)}
 									</ChatboxSurface>,
 									children[sendIndex],
 								])
 								expressive.sendIndex = 1
-								expressive.contextContent = [
-									<ChatboxSurface
-										key="vc-better-chatbox-background"
-										storage={jsonStorage}
-										radius={radius}
-									>
-										{contextContent}
-									</ChatboxSurface>,
-								]
 								return tree
 							}
 							const box = closest(path, s => s.overflow === 'hidden') ?? row
-							row.props.children = [icon, ...toArray(row.props.children)]
+							row.props.children = [
+								<ChatboxAvatar
+									key="vc-better-chatbox-avatar"
+									{...avatarProps}
+								/>,
+								...toArray(row.props.children),
+							]
 							// The avatar spills over the chatbox's edges, so the chatbox
 							// stops clipping and its background clips itself instead.
 							const boxStyle = styleOf(box)

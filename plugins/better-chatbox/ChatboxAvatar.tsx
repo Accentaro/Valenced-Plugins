@@ -9,6 +9,7 @@ import type { AvatarModule, FluxUtils, Store } from './discord'
 import type { AvatarAction, Settings } from './Settings'
 
 interface Props {
+	expressiveInset?: number
 	channel: { id: string; guild_id?: string }
 	storage: JsonStorage<Settings>
 	flux: FluxUtils
@@ -32,12 +33,14 @@ const sink = 10
 const channelMessageDraft = 0
 
 export default function ChatboxAvatar({
+	expressiveInset,
 	channel,
 	storage,
 	flux,
 	avatar: { default: Avatar, AvatarSizes },
 	onError,
 }: Props) {
+	const compact = expressiveInset !== undefined
 	const settings = { ...defaults, ...storage.use() }
 	const { UserStore, SelfPresenceStore, DraftStore } = Stores as {
 		UserStore: Store<{
@@ -86,10 +89,21 @@ export default function ChatboxAvatar({
 	return (
 		<Animated.View
 			style={{
-				alignSelf: 'flex-end',
-				marginTop: size ? -(size.height - slot - sink) : 0,
-				marginBottom: -sink,
-				marginLeft: shrink(-overhang),
+				alignSelf: compact ? 'center' : 'flex-end',
+				// The reply bar shortens the pill from the top. Follow the centre
+				// of its left cap without moving the neighbouring controls.
+				transform: expressiveInset
+					? [
+							{ translateX: -expressiveInset / 2 },
+							{ translateY: expressiveInset / 2 },
+						]
+					: undefined,
+				marginTop: compact ? 0 : size ? -(size.height - slot - sink) : 0,
+				marginBottom: compact ? 0 : -sink,
+				// Material You measures this row to size its detached send button.
+				height: compact ? slot : undefined,
+				justifyContent: 'center',
+				marginLeft: shrink(compact ? -2 : -overhang),
 				marginRight: shrink(0, -gap),
 				width: size ? shrink(size.width) : undefined,
 				opacity: shrink(1),
@@ -99,6 +113,7 @@ export default function ChatboxAvatar({
 				onLayout={({ nativeEvent: { layout } }) =>
 					setSize(size ?? { width: layout.width, height: layout.height })
 				}
+				pointerEvents={collapsed ? 'none' : 'auto'}
 				accessibilityRole="button"
 				accessibilityLabel="Your avatar"
 				onPress={() => run(settings.pressAction)}
@@ -107,7 +122,11 @@ export default function ChatboxAvatar({
 				<Avatar
 					user={user}
 					guildId={channel.guild_id}
-					size={AvatarSizes.YOUBAR_60}
+					size={
+						compact
+							? (AvatarSizes.SIZE_40 ?? AvatarSizes.SIZE_32)
+							: AvatarSizes.YOUBAR_60
+					}
 					status={settings.showStatus ? status : undefined}
 					avatarDecoration={user.avatarDecoration}
 					animate={!collapsed}

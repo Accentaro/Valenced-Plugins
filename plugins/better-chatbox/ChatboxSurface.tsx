@@ -14,6 +14,8 @@ interface Theming {
 	isThemeDark(theme: string): boolean
 }
 
+type Insets = { horizontal: number; vertical: number; top: number }
+
 // Wraps the chatbox's contents. With "Invert icons and text" on, they render
 // with the opposite light/dark theme, so Discord itself recolours the icons,
 // text and placeholder. Some Discord builds keep icon colours from first
@@ -22,11 +24,13 @@ interface Theming {
 export default function ChatboxSurface({
 	storage,
 	radius,
+	insets,
 	children,
 }: {
 	storage: JsonStorage<Settings>
-	/** Omit when the background is drawn by the surrounding composer. */
-	radius?: number
+	/** Match the shape of the native input. */
+	radius: number
+	insets?: Insets
 	children?: ReactNode
 }) {
 	const { ThemeContextProvider, useThemeContext, isThemeDark } =
@@ -38,9 +42,7 @@ export default function ChatboxSurface({
 		<ThemeContextProvider
 			theme={invert ? (isThemeDark(theme) ? 'light' : 'dark') : theme}
 		>
-			{radius !== undefined && (
-				<ChatboxBackground settings={settings} radius={radius} />
-			)}
+			<ChatboxBackground settings={settings} radius={radius} insets={insets} />
 			<Fragment key={invert ? 'inverted' : 'normal'}>{children}</Fragment>
 		</ThemeContextProvider>
 	)
@@ -52,9 +54,11 @@ export default function ChatboxSurface({
 function ChatboxBackground({
 	settings,
 	radius,
+	insets,
 }: {
 	settings: Settings
 	radius: number
+	insets?: Insets
 }) {
 	// Resolved against the theme this subtree renders with, which differs from
 	// the app's theme while inverted.
@@ -93,6 +97,12 @@ function ChatboxBackground({
 			style={[
 				StyleSheet.absoluteFill,
 				{ borderRadius: radius, overflow: 'hidden' },
+				insets && {
+					left: -insets.horizontal,
+					right: -insets.horizontal,
+					top: -insets.top,
+					bottom: -insets.vertical,
+				},
 			]}
 		>
 			{background}
