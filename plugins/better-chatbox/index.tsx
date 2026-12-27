@@ -18,6 +18,8 @@ import type { Settings } from './Settings'
 type Memo = { type(...args: unknown[]): ReactNode }
 type Element = ReactElement<{
 	style?: unknown
+	placeholder?: string
+	onChangeText?: unknown
 	children?: ReactNode
 	channel?: { id: string; guild_id?: string }
 }>
@@ -48,8 +50,7 @@ const styleOf = (element: Element): ViewStyle =>
 
 function closest(path: Element[], match: (style: ViewStyle) => boolean) {
 	for (let i = path.length - 2; i >= 0; i--)
-		if (match(styleOf(path[i]))) return i
-	return -1
+		if (match(styleOf(path[i]))) return path[i]
 }
 
 const toArray = (children: ReactNode) =>
@@ -69,11 +70,14 @@ export default plugin<{ jsonStorage: Settings }>({
 		// render. Discord requires its dependencies inline, so they are looked
 		// up on the first render instead.
 		let deps:
-			| { actions: Memo; flux: FluxUtils; avatar: AvatarModule }
+			| { actions: Memo[]; flux: FluxUtils; avatar: AvatarModule }
 			| undefined
 		const resolve = () => {
 			const [actions] = lookupModuleWithImportedPath<{ default: Memo }>(
 				'modules/chat_input/native/action_buttons/ChatInputActions.tsx',
+			)
+			const [right] = lookupModuleWithImportedPath<{ default: Memo }>(
+				'modules/chat_input/native/action_buttons/ChatInputRightActions.tsx',
 			)
 			const [flux] = lookupModule(
 				withProps<FluxUtils>('useStateFromStoresObject'),
@@ -81,8 +85,11 @@ export default plugin<{ jsonStorage: Settings }>({
 			const [avatar] = lookupModule(
 				withProps<AvatarModule>('AvatarSizes', 'getStatusSize'),
 			)
-			if (actions?.default && flux && avatar)
-				return { actions: actions.default, flux, avatar }
+			const anchors = [actions?.default, right?.default].filter(
+				(action): action is Memo => !!action,
+			)
+			if (anchors.length && flux && avatar)
+				return { actions: anchors, flux, avatar }
 		}
 		let reported = false
 		const report = (message: string) => {
@@ -104,16 +111,48 @@ export default plugin<{ jsonStorage: Settings }>({
 							// Discord can mount the composer before its lazy dependencies are ready.
 							if (!deps) return tree
 							const { actions, flux, avatar } = deps
-							const path = pathTo(tree, el => (el.type as unknown) === actions)
-							const row = path && closest(path, s => s.flexDirection === 'row')
-							const box = path && closest(path, s => s.overflow === 'hidden')
-							const channel = path?.at(-1)?.props.channel
-							if (!path || !channel || row! < 0 || box! < 0) {
-								report('Could not find the chatbox layout.')
+							if (!tree) return tree
+							const input = args[0] as Element['props'] | undefined
+							const path =
+								pathTo(tree, el =>
+									actions.some(action => (el.type as unknown) === action),
+								) ??
+								pathTo(
+									tree,
+									el =>
+										typeof el.props.placeholder === 'string' &&
+										typeof el.props.onChangeText === 'function',
+								)
+							if (!path) {
+								report('Could not find the chatbox actions or text input.')
 								return tree
 							}
+							const channel = path.at(-1)?.props.channel ?? input?.channel
+							if (!channel?.id) {
+								report('Could not find the chatbox channel.')
+								return tree
+							}
+							const row = closest(
+								path,
+								s =>
+									s.flexDirection === 'row' ||
+									s.flexDirection === 'row-reverse',
+							)
+							if (!row) {
+								report('Could not find the chatbox input row.')
+								return tree
+							}
+							// Some layouts leave the composer unclipped. Use the rounded
+							// container or the input row itself for the custom background.
+							const box =
+								closest(path, s => s.overflow === 'hidden') ??
+								closest(
+									path,
+									s => typeof s.borderRadius === 'number' && s.borderRadius > 0,
+								) ??
+								row
 							// Discord builds these elements fresh on every render.
-							path[row!].props.children = [
+							row.props.children = [
 								<ChatboxAvatar
 									key="vc-better-chatbox-avatar"
 									channel={channel}
@@ -122,16 +161,13 @@ export default plugin<{ jsonStorage: Settings }>({
 									avatar={avatar}
 									onError={onError}
 								/>,
-								...toArray(path[row!].props.children),
+								...toArray(row.props.children),
 							]
 							// The avatar spills over the chatbox's edges, so the chatbox
 							// stops clipping and its background clips itself instead.
-							const boxStyle = styleOf(path[box!])
-							path[box!].props.style = [
-								path[box!].props.style,
-								{ overflow: 'visible' },
-							]
-							path[box!].props.children = (
+							const boxStyle = styleOf(box)
+							box.props.style = [box.props.style, { overflow: 'visible' }]
+							box.props.children = (
 								<ChatboxSurface
 									storage={jsonStorage}
 									radius={
@@ -140,7 +176,7 @@ export default plugin<{ jsonStorage: Settings }>({
 											: 0) - (boxStyle.borderWidth ?? 0)
 									}
 								>
-									{path[box!].props.children}
+									{box.props.children}
 								</ChatboxSurface>
 							)
 							return tree
