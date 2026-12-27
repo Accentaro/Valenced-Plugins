@@ -30,7 +30,14 @@ import { reportActionFailure } from './index'
 import { createDrawerMotion } from './motion'
 import { getNative, withStoreDependencies } from './native'
 import { DefaultSettings } from './settings'
+import type { FlashListProps, FlashListRef } from '@shopify/flash-list'
 import type { JsonStorage } from '@valenced/json-storage'
+import type {
+	ComponentPropsWithRef,
+	ComponentType,
+	ReactElement,
+	ReactNode,
+} from 'react'
 
 const clamp = (value: number, min: number, max: number) =>
 	Math.min(max, Math.max(min, value))
@@ -72,7 +79,6 @@ export function createServerDrawer(
 		PrivateChannelSortStore,
 		ReadStateStore,
 		RelationshipStore,
-		rawColors,
 		SelectedChannelStore,
 		SelectedGuildStore,
 		SortedGuildStore,
@@ -81,6 +87,12 @@ export function createServerDrawer(
 		UserStore,
 		useToken,
 	} = getNative()
+	function useDrawerText() {
+		return {
+			TEXT_DEFAULT: useToken(semanticColors.TEXT_DEFAULT),
+			TEXT_MUTED: useToken(semanticColors.TEXT_MUTED),
+		}
+	}
 	const BORDER_WIDTH = 1
 	const ICON_SIZE = 52
 	const ITEM_WIDTH = ICON_SIZE + 12
@@ -161,7 +173,7 @@ export function createServerDrawer(
 			borderColor: semanticColors.BORDER_SUBTLE,
 			borderWidth: 1,
 			elevation: 18,
-			shadowColor: rawColors.BLACK,
+			shadowColor: semanticColors.BLACK,
 			shadowOffset: { height: 8, width: 0 },
 			shadowRadius: 12,
 		},
@@ -999,6 +1011,9 @@ export function createServerDrawer(
 
 		function Badge({ state, compact }: t.BadgeProps) {
 			const styles = useStyles()
+			const badgeText = useToken(
+				semanticColors.CONTROL_CRITICAL_PRIMARY_TEXT_DEFAULT,
+			)
 
 			if (state.mentionCount)
 				return (
@@ -1015,7 +1030,7 @@ export function createServerDrawer(
 					>
 						<Text
 							style={{
-								color: rawColors.WHITE,
+								color: badgeText,
 								fontSize: compact ? 9 : 10,
 								fontWeight: '800',
 							}}
@@ -1048,7 +1063,7 @@ export function createServerDrawer(
 			enabled,
 			children,
 			...props
-		}: import('react').ComponentPropsWithRef<typeof View> & {
+		}: ComponentPropsWithRef<typeof View> & {
 			playbackKey: string
 			enabled: boolean
 		}) {
@@ -1121,6 +1136,8 @@ export function createServerDrawer(
 			const styles = useStyles()
 			const background: string = useToken(semanticColors.BACKGROUND_BASE_LOWER)
 			const foreground: string = useToken(semanticColors.TEXT_DEFAULT)
+			const brandBackground = useToken(semanticColors.BACKGROUND_BRAND)
+			const initialsColor = useToken(semanticColors.WHITE)
 			const folderBackground: string = useToken(
 				semanticColors.GUILD_FOLDER_BACKGROUND,
 			)
@@ -1145,7 +1162,7 @@ export function createServerDrawer(
 					: folder
 						? 9
 						: Math.max(5, Math.round(size * 0.28))
-			let fill = item.kind === 'guild' ? rawColors.BRAND_500 : background
+			let fill = item.kind === 'guild' ? brandBackground : background
 			if (folder)
 				fill =
 					item.color === undefined
@@ -1204,7 +1221,7 @@ export function createServerDrawer(
 						<Text
 							numberOfLines={1}
 							style={{
-								color: item.kind ? rawColors.WHITE : foreground,
+								color: item.kind ? initialsColor : foreground,
 								fontSize: Math.max(10, Math.round(size * 0.34)),
 								fontWeight: '700',
 							}}
@@ -1348,7 +1365,7 @@ export function createServerDrawer(
 						{label}
 					</Design.Text>
 					{!previewWidth && list && folder ? (
-						<Icon name="ChevronSmallRightIcon" color={muted} size={22} />
+						<Icon name="ChevronSmallRightIcon" color={muted} />
 					) : null}
 				</>
 			)
@@ -1495,14 +1512,14 @@ export function createServerDrawer(
 			size: number
 			slots: number
 			position: Native.Animated.Value
-			renderItem: (node: t.DrawerNode) => import('react').ReactNode
+			renderItem: (node: t.DrawerNode) => ReactNode
 		}) {
 			const { MaskedView, LinearGradient } = useMemo(() => {
 				const [MaskedView] = lookupModule(
 					withName<
-						import('react').ComponentType<
+						ComponentType<
 							Native.ViewProps & {
-								maskElement: import('react').ReactElement
+								maskElement: ReactElement
 							}
 						>
 					>('MaskedView'),
@@ -1510,7 +1527,7 @@ export function createServerDrawer(
 				)
 				const [LinearGradient] = lookupModule(
 					withName<
-						import('react').ComponentType<
+						ComponentType<
 							Native.ViewProps & {
 								colors: string[]
 								locations: number[]
@@ -1950,8 +1967,7 @@ export function createServerDrawer(
 		}: t.FolderOverlayProps) {
 			const onScroll = useContext(AvatarActivityContext)
 			const styles = useStyles()
-			const TEXT_DEFAULT: string = useToken(semanticColors.TEXT_DEFAULT)
-			const TEXT_MUTED: string = useToken(semanticColors.TEXT_MUTED)
+			const { TEXT_DEFAULT, TEXT_MUTED } = useDrawerText()
 			const FOLDER_BACKGROUND = opaque(
 				useToken(semanticColors.BACKGROUND_SECONDARY_ALT),
 			)
@@ -2078,7 +2094,7 @@ export function createServerDrawer(
 			children,
 			onHold,
 		}: {
-			children: (hold: () => void) => import('react').ReactNode
+			children: (hold: () => void) => ReactNode
 			onHold(bounds: Native.LayoutRectangle): void
 		}) {
 			const anchor = useRef<Native.View>(null)
@@ -2097,13 +2113,12 @@ export function createServerDrawer(
 			offset,
 			save,
 			...props
-		}: import('@shopify/flash-list').FlashListProps<t.DrawerItem> & {
+		}: FlashListProps<t.DrawerItem> & {
 			offset: number
 			save(): void
 		}) {
 			const onScroll = useContext(AvatarActivityContext)
-			const list =
-				useRef<import('@shopify/flash-list').FlashListRef<t.DrawerItem>>(null)
+			const list = useRef<FlashListRef<t.DrawerItem>>(null)
 			const initialOffset = useRef(offset)
 			const loaded = useRef(false)
 			return (
@@ -2162,9 +2177,9 @@ export function createServerDrawer(
 			)
 
 			const styles = useStyles()
-			const TEXT_MUTED: string = useToken(semanticColors.TEXT_MUTED)
-			const TEXT_DEFAULT: string = useToken(semanticColors.TEXT_DEFAULT)
+			const { TEXT_DEFAULT, TEXT_MUTED } = useDrawerText()
 			const TEXT_BRAND: string = useToken(semanticColors.TEXT_BRAND)
+			const dockIcon = useToken(semanticColors.ICON_SUBTLE)
 			const SURFACE = opaque(useToken(semanticColors.BACKGROUND_BASE_LOWEST))
 			const session = useRef({
 				view: jsonStorage.cache?.drawerSession?.view ?? 'servers',
@@ -2695,7 +2710,8 @@ export function createServerDrawer(
 						pointerEvents="box-none"
 						style={[
 							Native.StyleSheet.absoluteFill,
-							focus && { filter: [{ blur: 12 }] },
+							focus &&
+								Native.Platform.OS === 'android' && { filter: [{ blur: 12 }] },
 						]}
 					>
 						{overlayFolder && (
@@ -2868,14 +2884,14 @@ export function createServerDrawer(
 															},
 														]}
 													>
-														<Icon name="ChatIcon" color={TEXT_DEFAULT} />
+														<Icon name="ChatIcon" color={dockIcon} />
 														<Badge state={data.directMessageBadge} compact />
 													</Pressable>
 													<Icon
 														label="View all servers"
 														onPress={() => setDrawerOpen(true)}
 														name="GridSquareIcon"
-														color={TEXT_DEFAULT}
+														color={dockIcon}
 														buttonSize={dockSpecs.itemSize}
 														size={
 															Math.max(

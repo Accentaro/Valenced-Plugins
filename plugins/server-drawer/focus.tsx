@@ -2,7 +2,7 @@ import { getModules, lookupModule } from '@valenced/modules/finders'
 import { withProps } from '@valenced/modules/finders/filters'
 import { beforeJSX } from '@valenced/react/jsx-runtime'
 import { Children, cloneElement, isValidElement } from 'react'
-import { StyleSheet } from 'react-native'
+import { Platform, StyleSheet } from 'react-native'
 import type { ReactElement, ReactNode } from 'react'
 import type { StyleProp, ViewStyle } from 'react-native'
 import type { MenuItem } from './types'
@@ -15,6 +15,8 @@ type Backdrop = (props: BackdropProps) => ReactElement<{ children?: ReactNode }>
 export function patchFocusMenu(
 	cleanup: (...callbacks: (() => void)[]) => void,
 ) {
+	// Preserve Discord's native backdrop and blur on iOS.
+	if (Platform.OS !== 'android') return
 	const [context] = lookupModule(
 		withProps<{
 			ContextMenuStore: { getState(): { menu?: { items: MenuItem[] } } }

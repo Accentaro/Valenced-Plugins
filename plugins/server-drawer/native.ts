@@ -4,7 +4,7 @@ import { Stores, withStoreName } from '@valenced/discord/flux'
 import { lookupModule } from '@valenced/modules/finders'
 import { withDependencies, withProps } from '@valenced/modules/finders/filters'
 import type { DiscordModules } from '@valenced/discord/types'
-import type { ComponentProps, ComponentType } from 'react'
+import type { ComponentProps, ComponentType, ReactNode } from 'react'
 import type * as t from './types'
 
 export type NativeContextMenu = ReturnType<typeof getNative>['ContextMenu']
@@ -18,10 +18,9 @@ export function getNative() {
 					Parameters<ComponentProps<typeof Design.ContextMenu>['children']>[0],
 					'onLongPress'
 				> & { onLongPress?: () => void },
-			): import('react').ReactNode
+			): ReactNode
 		}
 	>
-	const rawColors: Record<string, string> = Tokens.default.unsafe_rawColors
 	const semanticColors: Record<string, string> = Tokens.default.colors
 
 	const [FluxUtils] = lookupModule(
@@ -89,7 +88,6 @@ export function getNative() {
 	return {
 		createStyles,
 		ContextMenu,
-		rawColors,
 		semanticColors,
 		FluxUtils,
 		useToken,
