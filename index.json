@@ -1068,7 +1068,7 @@
       ],
       "icon": "ChatIcon",
       "channels": {
-        "latest": "1.0.5"
+        "latest": "1.0.6"
       },
       "versions": {
         "1.0.0": {
@@ -1140,6 +1140,19 @@
           "url": "https://plugins.benjiisworld.com/pool/dev.benjii.better-chatbox@1.0.5.zip",
           "sha256": "9375e94f6c4bca9163027d8c14dc958b22f58c4689a21b155230f2bd63716e0c",
           "size": 21394,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
+        },
+        "1.0.6": {
+          "url": "https://plugins.benjiisworld.com/pool/dev.benjii.better-chatbox@1.0.6.zip",
+          "sha256": "0f2b04bcd60385fcd8b8368900ff021edb9892293b23e602772fe9d1b6f804c0",
+          "size": 21633,
           "dependencies": {
             "valenced.api": {
               "version": ">=1 <2"
