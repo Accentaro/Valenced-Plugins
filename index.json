@@ -342,7 +342,7 @@
       "description": "Midnight snowfall: near-black surfaces with frosted white accents, over a falling-snow background.",
       "author": "Benjii <463702169443368970>",
       "channels": {
-        "latest": "1.1.12"
+        "latest": "1.1.13"
       },
       "versions": {
         "1.1.0": {
@@ -381,6 +381,22 @@
           "url": "https://plugins.benjiisworld.com/pool/benjii.dev.theme.frostfall@1.1.12.zip",
           "sha256": "8594344577dbe50136157887f32a995c81658561282441be5f47a01ecfe23af4",
           "size": 251197,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": ">=352.2"
+            },
+            "valenced.api.themes": {
+              "version": ">=1.0.1 <2"
+            }
+          }
+        },
+        "1.1.13": {
+          "url": "https://plugins.benjiisworld.com/pool/benjii.dev.theme.frostfall@1.1.13.zip",
+          "sha256": "996b40eb846cf87663d9e37ac43f42ec86ff52945cf0e80731e8c815d74b76be",
+          "size": 251217,
           "dependencies": {
             "valenced.api": {
               "version": ">=1 <2"
@@ -496,7 +512,7 @@
       "description": "Navy and rain-lit cyan, over an anime night of blue rain beneath a crescent moon.",
       "author": "Benjii <463702169443368970>",
       "channels": {
-        "latest": "1.1.12"
+        "latest": "1.1.13"
       },
       "versions": {
         "1.1.0": {
@@ -534,6 +550,22 @@
         "1.1.12": {
           "url": "https://plugins.benjiisworld.com/pool/benjii.dev.theme.nocturne@1.1.12.zip",
           "sha256": "1824e30f05b8d03554fa5e56356cbd42411a48dff9576ce647c38a26f572dd40",
+          "size": 135842,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": ">=352.2"
+            },
+            "valenced.api.themes": {
+              "version": ">=1.0.1 <2"
+            }
+          }
+        },
+        "1.1.13": {
+          "url": "https://plugins.benjiisworld.com/pool/benjii.dev.theme.nocturne@1.1.13.zip",
+          "sha256": "6c19a97732853f12a1219b2efb15ec341d723369fe65520637c6a128d5de62d5",
           "size": 135842,
           "dependencies": {
             "valenced.api": {
@@ -804,7 +836,7 @@
       "description": "A cozy, calm anime theme: cream manga paper, ink lines and sakura pastels, with a soft night version.",
       "author": "Benjii <463702169443368970>",
       "channels": {
-        "latest": "1.1.12"
+        "latest": "1.1.13"
       },
       "versions": {
         "1.1.0": {
@@ -843,6 +875,22 @@
           "url": "https://plugins.benjiisworld.com/pool/benjii.dev.theme.sakura@1.1.12.zip",
           "sha256": "b6682fc8c4c3406e1d001c0e06d70a0bd25ba559bcc7b8af965ddd82fba9382c",
           "size": 358327,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": ">=352.2"
+            },
+            "valenced.api.themes": {
+              "version": ">=1.0.1 <2"
+            }
+          }
+        },
+        "1.1.13": {
+          "url": "https://plugins.benjiisworld.com/pool/benjii.dev.theme.sakura@1.1.13.zip",
+          "sha256": "0d41617f97e26bdc31034cbf49b11df63e69947d215580d84649677733a92f45",
+          "size": 358330,
           "dependencies": {
             "valenced.api": {
               "version": ">=1 <2"
@@ -1097,7 +1145,7 @@
       "author": "Benjii <463702169443368970>",
       "icon": "SettingsIcon",
       "channels": {
-        "latest": "1.0.5"
+        "latest": "1.0.6"
       },
       "versions": {
         "1.0.0": {
@@ -1162,6 +1210,19 @@
             },
             "discord": {
               "version": "*"
+            }
+          }
+        },
+        "1.0.6": {
+          "url": "https://plugins.benjiisworld.com/pool/dev.benjii.collapsible-ui@1.0.6.zip",
+          "sha256": "5bce152c4aec7c959c6356107dc1e5c2a8ea86ad6921c6351ecdd38108814c3f",
+          "size": 24585,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": ">=358.15"
             }
           }
         }
@@ -1338,14 +1399,14 @@
     "dev.benjii.gif-providers": {
       "name": "GIF Providers",
       "description": "Search Tenor, Giphy and Klipy together in the GIF picker.",
-      "author": "Palm <629368283354628116> (https://github.com/sponsors/PalmDevs \"Donations\") (https://palmdevs.me \"Website\") (https://github.com/PalmDevs \"GitHub\")",
+      "author": "Benjii <463702169443368970>",
       "contributors": [
-        "Livie <755950362342457384>",
-        "Benjii <463702169443368970>"
+        "Palm <629368283354628116> (https://github.com/sponsors/PalmDevs \"Donations\") (https://palmdevs.me \"Website\") (https://github.com/PalmDevs \"GitHub\")",
+        "Livie <755950362342457384>"
       ],
       "icon": "GifIcon",
       "channels": {
-        "latest": "1.0.2"
+        "latest": "1.0.3"
       },
       "versions": {
         "1.0.0": {
@@ -1386,6 +1447,19 @@
               "version": "*"
             }
           }
+        },
+        "1.0.3": {
+          "url": "https://plugins.benjiisworld.com/pool/dev.benjii.gif-providers@1.0.3.zip",
+          "sha256": "bba10c0340b7afbfd1c9daa60b73a4e7d4ba38dd8eb227bbde066ea825b557f0",
+          "size": 22490,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
         }
       }
     },
@@ -1398,7 +1472,7 @@
       ],
       "icon": "GifIcon",
       "channels": {
-        "latest": "1.0.1"
+        "latest": "1.0.2"
       },
       "versions": {
         "1.0.0": {
@@ -1417,6 +1491,19 @@
         "1.0.1": {
           "url": "https://plugins.benjiisworld.com/pool/dev.benjii.gif-to-chat-input@1.0.1.zip",
           "sha256": "1f254e8ea2e26aec205e4e0e06cbd3433b8082fac10eccaa6c50fa3f612d03f6",
+          "size": 17932,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
+        },
+        "1.0.2": {
+          "url": "https://plugins.benjiisworld.com/pool/dev.benjii.gif-to-chat-input@1.0.2.zip",
+          "sha256": "3d1a3cee4eebb4a6eef68dd0fdcf4aeb64d5bf366d77df0def1be2809fbaba92",
           "size": 17932,
           "dependencies": {
             "valenced.api": {
@@ -1569,14 +1656,14 @@
     "dev.benjii.server-drawer": {
       "name": "Server Drawer",
       "description": "A compact server dock with a searchable server and DM drawer, folders, and drag and drop.",
-      "author": "kmmiio99o <879393496627306587>",
+      "author": "Benjii <463702169443368970>",
       "contributors": [
         "Rosie <1356936317501571214>",
-        "Benjii <463702169443368970>"
+        "kmmiio99o <879393496627306587>"
       ],
       "icon": "ServersIcon",
       "channels": {
-        "latest": "1.0.11"
+        "latest": "1.0.13"
       },
       "versions": {
         "1.0.0": {
@@ -1615,6 +1702,23 @@
             },
             "discord": {
               "version": "*"
+            }
+          }
+        },
+        "1.0.13": {
+          "url": "https://plugins.benjiisworld.com/pool/dev.benjii.server-drawer@1.0.13.zip",
+          "sha256": "5b1c6535d91c0b23c903d9566e2602e32c4d5dd1380111845ba09a59bd082673",
+          "size": 39044,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "dev.cocobo1.easy-experiments": {
+              "version": ">=1.1.1 <2",
+              "optional": true
+            },
+            "discord": {
+              "version": ">=358.15"
             }
           }
         },
