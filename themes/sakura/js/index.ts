@@ -110,8 +110,8 @@ const night: Palette = {
 	heading: '#fff7fb',
 	strong: '#f8f3ff',
 	text: '#e6dff0',
-	subtle: '#c3b8d6',
-	muted: '#9e93b3',
+	subtle: '#d8cee8',
+	muted: '#c8bddb',
 	faint: '#7d7392',
 
 	divider: '#f5e9ff12',
