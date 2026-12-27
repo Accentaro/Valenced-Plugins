@@ -43,11 +43,6 @@ export default plugin<{ jsonStorage: t.ServerDrawerPreferences }>({
 		const releaseDrawer = overrideHomeDrawer(unscoped)
 		if (releaseDrawer) cleanup(releaseDrawer)
 		patchFocusMenu(cleanup)
-		// Read the legacy Tabs V2 ownership flag from the already resolved module.
-		// Tabs V2 can toggle this flag while the drawer is running.
-		const dockKey = Symbol.for('dev.benjii.tabsv2.guildDock')
-		let mainChannels: Record<symbol, boolean> | undefined
-		const nativeDockOwnsPanel = () => !!mainChannels?.[dockKey]
 		const abort = new AbortController()
 		cleanup(() => abort.abort())
 		cleanup(
@@ -105,7 +100,6 @@ export default plugin<{ jsonStorage: t.ServerDrawerPreferences }>({
 					}
 					cleanup(
 						after(channelWidth, 'default', width =>
-							nativeDockOwnsPanel() ||
 							chatLayout.getChatLayout().isChatBesideChannelList
 								? width
 								: width + constants.DM_WIDTH,
@@ -124,10 +118,7 @@ export default plugin<{ jsonStorage: t.ServerDrawerPreferences }>({
 								cleanup(
 									before(channelBackground, 'default', args => {
 										// The backdrop no longer starts after the hidden guild rail.
-										if (
-											!nativeDockOwnsPanel() &&
-											!chatLayout.getChatLayout().isChatBesideChannelList
-										)
+										if (!chatLayout.getChatLayout().isChatBesideChannelList)
 											args[0] = { ...args[0], offsetX: 0 }
 										return args
 									}),
@@ -149,15 +140,12 @@ export default plugin<{ jsonStorage: t.ServerDrawerPreferences }>({
 			)
 
 		cleanup(
-			getModuleWithImportedPath<
-				{
-					default: {
-						type: NativeComponent
-					}
-				} & Record<symbol, boolean>
-			>('components_native/MainChannels.tsx', module => {
+			getModuleWithImportedPath<{
+				default: {
+					type: NativeComponent
+				}
+			}>('components_native/MainChannels.tsx', module => {
 				if (abort.signal.aborted) return
-				mainChannels = module
 				let Panel: React.ComponentType<{ element: t.NativePanel }> | undefined
 				let failed = false
 				const initialize = (element: React.ReactNode) => {
@@ -254,7 +242,6 @@ export default plugin<{ jsonStorage: t.ServerDrawerPreferences }>({
 					React.ElementType
 				>()
 				const wrapPanel = (node: React.ReactNode): React.ReactNode => {
-					if (nativeDockOwnsPanel()) return node
 					if (Array.isArray(node)) {
 						const children = node.map(wrapPanel)
 						return children.every((child, index) => child === node[index])
