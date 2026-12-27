@@ -146,6 +146,10 @@ const day: Palette = {
 const dark: Look = {
 	palette: night,
 	extra: {
+		// The new DM button draws a white plus regardless of the text token.
+		CONTROL_PRIMARY_BACKGROUND_DEFAULT: '#39647d',
+		CONTROL_PRIMARY_BACKGROUND_ACTIVE: '#2b4a5c',
+		CONTROL_PRIMARY_TEXT_DEFAULT: '#ffffff',
 		// A thin frosted rim on raised surfaces.
 		CARD_BORDER_DEFAULT: '#d8eef72b',
 		MOBILE_CHATINPUT_BORDER_DEFAULT: '#d8eef72b',
