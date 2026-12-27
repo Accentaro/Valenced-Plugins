@@ -1,7 +1,4 @@
-import {
-	getModuleWithImportedPath,
-	lookupModuleWithImportedPath,
-} from '@valenced/discord/utils/modules/finders'
+import { getModuleWithImportedPath } from '@valenced/discord/utils/modules/finders'
 import { lookupModule } from '@valenced/modules/finders'
 import { withProps } from '@valenced/modules/finders/filters'
 import { instead } from '@valenced/patcher'
@@ -18,8 +15,8 @@ import type { Settings } from './Settings'
 type Memo = { type(...args: unknown[]): ReactNode }
 type Element = ReactElement<{
 	style?: unknown
-	placeholder?: string
-	onChangeText?: unknown
+	channelId?: string
+	pendingReply?: unknown
 	children?: ReactNode
 	channel?: { id: string; guild_id?: string }
 }>
@@ -48,8 +45,11 @@ function pathTo(
 const styleOf = (element: Element): ViewStyle =>
 	StyleSheet.flatten(element.props.style as StyleProp<ViewStyle>) ?? {}
 
+const horizontal = (style: ViewStyle) =>
+	style.flexDirection === 'row' || style.flexDirection === 'row-reverse'
+
 function closest(path: Element[], match: (style: ViewStyle) => boolean) {
-	for (let i = path.length - 2; i >= 0; i--)
+	for (let i = path.length - 1; i >= 0; i--)
 		if (match(styleOf(path[i]))) return path[i]
 }
 
@@ -69,32 +69,15 @@ export default plugin<{ jsonStorage: Settings }>({
 		// Patch ChatInput as soon as it finishes importing, before its first
 		// render. Discord requires its dependencies inline, so they are looked
 		// up on the first render instead.
-		let deps:
-			| { actions: Memo[]; flux: FluxUtils; avatar: AvatarModule }
-			| undefined
+		let deps: { flux: FluxUtils; avatar: AvatarModule } | undefined
 		const resolve = () => {
-			const [actions] = lookupModuleWithImportedPath<{ default: Memo }>(
-				'modules/chat_input/native/action_buttons/ChatInputActions.tsx',
-			)
-			const [right] = lookupModuleWithImportedPath<{ default: Memo }>(
-				'modules/chat_input/native/action_buttons/ChatInputRightActions.tsx',
-			)
 			const [flux] = lookupModule(
 				withProps<FluxUtils>('useStateFromStoresObject'),
 			)
 			const [avatar] = lookupModule(
 				withProps<AvatarModule>('AvatarSizes', 'getStatusSize'),
 			)
-			const anchors = [actions?.default, right?.default].filter(
-				(action): action is Memo => !!action,
-			)
-			if (anchors.length && flux && avatar)
-				return { actions: anchors, flux, avatar }
-		}
-		let reported = false
-		const report = (message: string) => {
-			if (!reported) plugin.reportError(message)
-			reported = true
+			if (flux && avatar) return { flux, avatar }
 		}
 		cleanup(
 			getModuleWithImportedPath<{ default: Memo }>(
@@ -110,37 +93,35 @@ export default plugin<{ jsonStorage: Settings }>({
 							deps ??= resolve()
 							// Discord can mount the composer before its lazy dependencies are ready.
 							if (!deps) return tree
-							const { actions, flux, avatar } = deps
+							const { flux, avatar } = deps
 							if (!tree) return tree
 							const input = args[0] as Element['props'] | undefined
-							const path =
-								pathTo(tree, el =>
-									actions.some(action => (el.type as unknown) === action),
-								) ??
-								pathTo(
-									tree,
-									el =>
-										typeof el.props.placeholder === 'string' &&
-										typeof el.props.onChangeText === 'function',
-								)
-							if (!path) {
-								report('Could not find the chatbox actions or text input.')
-								return tree
-							}
-							const channel = path.at(-1)?.props.channel ?? input?.channel
-							if (!channel?.id) {
-								report('Could not find the chatbox channel.')
-								return tree
-							}
-							const row = closest(
-								path,
-								s =>
-									s.flexDirection === 'row' ||
-									s.flexDirection === 'row-reverse',
+							// Find the native row by its channel controls, independent of button order.
+							const path = pathTo(
+								tree,
+								el =>
+									horizontal(styleOf(el)) &&
+									toArray(el.props.children).some(
+										child =>
+											isValidElement<Element['props']>(child) &&
+											(child.props.channel?.id ||
+												child.props.channelId ||
+												'pendingReply' in child.props),
+									),
 							)
-							if (!row) {
-								report('Could not find the chatbox input row.')
-								return tree
+							if (!path) return tree
+							const row = path.at(-1)!
+							const controls = pathTo(row, el => !!el.props.channel?.id)?.at(
+								-1,
+							)?.props
+							const channel = controls?.channel ?? input?.channel
+							if (!channel?.id) return tree
+							const avatarProps = {
+								channel,
+								storage: jsonStorage,
+								flux,
+								avatar,
+								onError,
 							}
 							// Some layouts leave the composer unclipped. Use the rounded
 							// container or the input row itself for the custom background.
@@ -155,11 +136,7 @@ export default plugin<{ jsonStorage: Settings }>({
 							row.props.children = [
 								<ChatboxAvatar
 									key="vc-better-chatbox-avatar"
-									channel={channel}
-									storage={jsonStorage}
-									flux={flux}
-									avatar={avatar}
-									onError={onError}
+									{...avatarProps}
 								/>,
 								...toArray(row.props.children),
 							]
