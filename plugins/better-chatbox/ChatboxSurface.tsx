@@ -25,8 +25,8 @@ export default function ChatboxSurface({
 	children,
 }: {
 	storage: JsonStorage<Settings>
-	/** The chatbox's inner corner radius; the background clips itself to it. */
-	radius: number
+	/** Omit when the background is drawn by the surrounding composer. */
+	radius?: number
 	children?: ReactNode
 }) {
 	const { ThemeContextProvider, useThemeContext, isThemeDark } =
@@ -38,7 +38,9 @@ export default function ChatboxSurface({
 		<ThemeContextProvider
 			theme={invert ? (isThemeDark(theme) ? 'light' : 'dark') : theme}
 		>
-			<ChatboxBackground settings={settings} radius={radius} />
+			{radius !== undefined && (
+				<ChatboxBackground settings={settings} radius={radius} />
+			)}
 			<Fragment key={invert ? 'inverted' : 'normal'}>{children}</Fragment>
 		</ThemeContextProvider>
 	)
@@ -70,7 +72,10 @@ function ChatboxBackground({
 			<View
 				style={[
 					StyleSheet.absoluteFill,
-					{ backgroundColor: toHex(settings.backgroundColour) },
+					{
+						backgroundColor: toHex(settings.backgroundColour),
+						borderRadius: radius,
+					},
 				]}
 			/>
 		) : settings.background === 'image' && settings.backgroundImage ? (
@@ -78,7 +83,7 @@ function ChatboxBackground({
 				source={{ uri: settings.backgroundImage }}
 				resizeMode="cover"
 				blurRadius={settings.blur}
-				style={StyleSheet.absoluteFill}
+				style={[StyleSheet.absoluteFill, { borderRadius: radius }]}
 			/>
 		) : null
 	if (!background) return null
@@ -95,7 +100,11 @@ function ChatboxBackground({
 				<View
 					style={[
 						StyleSheet.absoluteFill,
-						{ backgroundColor: tint, opacity: settings.dim },
+						{
+							backgroundColor: tint,
+							opacity: settings.dim,
+							borderRadius: radius,
+						},
 					]}
 				/>
 			)}

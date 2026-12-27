@@ -1,8 +1,12 @@
-import { getModuleWithImportedPath } from '@valenced/discord/utils/modules/finders'
+import { Tokens } from '@valenced/discord/common/tokens'
+import {
+	getModuleWithImportedPath,
+	lookupModuleWithImportedPath,
+} from '@valenced/discord/utils/modules/finders'
 import { lookupModule } from '@valenced/modules/finders'
 import { withProps } from '@valenced/modules/finders/filters'
 import { instead } from '@valenced/patcher'
-import { isValidElement } from 'react'
+import { cloneElement, isValidElement } from 'react'
 import { StyleSheet } from 'react-native'
 import ChatboxAvatar from './ChatboxAvatar'
 import ChatboxSurface from './ChatboxSurface'
@@ -16,6 +20,11 @@ type Memo = { type(...args: unknown[]): ReactNode }
 type Element = ReactElement<{
 	style?: unknown
 	channelId?: string
+	node?: Element
+	sendIndex?: number
+	sendButton?: ReactElement
+	verticalPadding?: number
+	contextContent?: ReactNode[]
 	onTextFlushed?: unknown
 	onRequestSend?: unknown
 	children?: ReactNode
@@ -24,18 +33,35 @@ type Element = ReactElement<{
 
 // Discord 358.15 always renders the editor, even when it omits both
 // action groups. Its channel is supplied by ChatInput, not the buttons.
-function editorPath(node: ReactNode, depth = 0): Element[] | undefined {
+function editorPath(
+	node: ReactNode,
+	actions?: Memo,
+	depth = 0,
+): Element[] | undefined {
 	if (depth > 24 || !node || typeof node !== 'object') return
 	if (Array.isArray(node)) {
 		for (const child of node) {
-			const path = editorPath(child, depth + 1)
+			const path = editorPath(child, actions, depth + 1)
 			if (path) return path
 		}
 		return
 	}
 	if (!isValidElement<Element['props']>(node)) return
+	if (actions && (node.type as unknown) === actions) return [node]
 	if ('onTextFlushed' in node.props && 'onRequestSend' in node.props) return []
-	const path = editorPath(node.props.children, depth + 1)
+	// Material You Expressive stores the native input row outside children.
+	const { node: row, sendIndex, sendButton } = node.props
+	if (
+		isValidElement(row) &&
+		typeof sendIndex === 'number' &&
+		isValidElement(sendButton) &&
+		Array.isArray(row.props.children) &&
+		row.props.children[sendIndex] === sendButton
+	) {
+		const path = editorPath(row, actions, depth + 1)
+		if (path) return [node, ...path]
+	}
+	const path = editorPath(node.props.children, actions, depth + 1)
 	return path && [node, ...path]
 }
 const styleOf = (element: Element): ViewStyle =>
@@ -73,15 +99,20 @@ export default plugin<{ jsonStorage: Settings }>({
 		// Patch ChatInput as soon as it finishes importing, before its first
 		// render. Discord requires its dependencies inline, so they are looked
 		// up on the first render instead.
-		let deps: { flux: FluxUtils; avatar: AvatarModule } | undefined
+		let deps:
+			| { actions?: Memo; flux: FluxUtils; avatar: AvatarModule }
+			| undefined
 		const resolve = () => {
+			const [actions] = lookupModuleWithImportedPath<{ default: Memo }>(
+				'modules/chat_input/native/action_buttons/ChatInputActions.tsx',
+			)
 			const [flux] = lookupModule(
 				withProps<FluxUtils>('useStateFromStoresObject'),
 			)
 			const [avatar] = lookupModule(
 				withProps<AvatarModule>('AvatarSizes', 'getStatusSize'),
 			)
-			if (flux && avatar) return { flux, avatar }
+			if (flux && avatar) return { actions: actions?.default, flux, avatar }
 		}
 		cleanup(
 			getModuleWithImportedPath<{ default: Memo }>(
@@ -108,7 +139,7 @@ export default plugin<{ jsonStorage: Settings }>({
 							}
 							const { flux, avatar } = deps
 							const input = args[0] as Element['props'] | undefined
-							const path = editorPath(tree)
+							const path = editorPath(tree, deps.actions)
 							if (!path) {
 								reportOnce(
 									'Could not find the Discord message editor inside ChatInput.',
@@ -123,6 +154,7 @@ export default plugin<{ jsonStorage: Settings }>({
 								return tree
 							}
 							const channel =
+								path.at(-1)?.props.channel ??
 								input?.channel ??
 								(input?.channelId ? { id: input.channelId } : undefined)
 							if (!channel?.id) {
@@ -138,23 +170,58 @@ export default plugin<{ jsonStorage: Settings }>({
 								avatar,
 								onError,
 							}
-							// Some layouts leave the composer unclipped. Use the rounded
-							// container or the input row itself for the custom background.
-							const box =
-								closest(path, s => s.overflow === 'hidden') ??
-								closest(
-									path,
-									s => typeof s.borderRadius === 'number' && s.borderRadius > 0,
-								) ??
-								row
-							// Discord builds these elements fresh on every render.
-							row.props.children = [
+							const icon = (
 								<ChatboxAvatar
 									key="vc-better-chatbox-avatar"
 									{...avatarProps}
-								/>,
-								...toArray(row.props.children),
-							]
+								/>
+							)
+							const expressive = path.find(el => el.props.node === row)?.props
+							if (expressive && typeof expressive.sendIndex === 'number') {
+								// ComposerRow pulls the send button out before rendering the row.
+								// Keep it separate and draw the background inside the padded pill.
+								const {
+									sendIndex,
+									contextContent,
+									verticalPadding = 0,
+								} = expressive
+								const buttonHeight =
+									Tokens.default.modules.mobile.CHAT_INPUT_SEND_BUTTON_HEIGHT
+								// Use the native icon slot while the send button is being measured.
+								const radius =
+									(Number.isFinite(buttonHeight) && buttonHeight > 0
+										? buttonHeight
+										: 26) /
+										2 +
+									verticalPadding
+								const children = toArray(row.props.children)
+								const controls = children.filter(
+									(_, index) => index !== sendIndex,
+								)
+								expressive.node = cloneElement(row, {}, [
+									<ChatboxSurface
+										key="vc-better-chatbox-contents"
+										storage={jsonStorage}
+									>
+										{icon}
+										{controls}
+									</ChatboxSurface>,
+									children[sendIndex],
+								])
+								expressive.sendIndex = 1
+								expressive.contextContent = [
+									<ChatboxSurface
+										key="vc-better-chatbox-background"
+										storage={jsonStorage}
+										radius={radius}
+									>
+										{contextContent}
+									</ChatboxSurface>,
+								]
+								return tree
+							}
+							const box = closest(path, s => s.overflow === 'hidden') ?? row
+							row.props.children = [icon, ...toArray(row.props.children)]
 							// The avatar spills over the chatbox's edges, so the chatbox
 							// stops clipping and its background clips itself instead.
 							const boxStyle = styleOf(box)
