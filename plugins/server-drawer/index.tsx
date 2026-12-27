@@ -13,7 +13,9 @@ import {
 	replaceLeftPanelChildren,
 } from '../../shared/left-panel'
 import { computeGuildDockSpecs } from './data'
+import { overrideHomeDrawer } from './experiments'
 import { patchFocusMenu } from './focus'
+import { bindMessages } from './labels'
 import SettingsComponent, { DefaultSettings } from './settings'
 import { createServerDrawer, DOCK_REST_OFFSET } from './surface'
 import type * as t from './types'
@@ -31,12 +33,15 @@ let reportError: (error: unknown) => void
 export default plugin<{ jsonStorage: t.ServerDrawerPreferences }>({
 	jsonStorage: { load: true, default: DefaultSettings },
 	SettingsComponent,
-	start({ cleanup, jsonStorage, plugin }) {
+	start({ cleanup, jsonStorage, plugin, unscoped }) {
 		if (plugin.startedLate) {
 			plugin.requireReload()
 			return
 		}
 		reportError = error => plugin.reportError(error)
+		cleanup(bindMessages())
+		const releaseDrawer = overrideHomeDrawer(unscoped)
+		if (releaseDrawer) cleanup(releaseDrawer)
 		patchFocusMenu(cleanup)
 		// Read the legacy Tabs V2 ownership flag from the already resolved module.
 		// Tabs V2 can toggle this flag while the drawer is running.
@@ -58,27 +63,28 @@ export default plugin<{ jsonStorage: t.ServerDrawerPreferences }>({
 				},
 			),
 		)
-		cleanup(
-			getModules(
-				withProps<{
-					MobileHomeDrawerExperiment: {
-						getConfig(): HomeDrawerConfig
-						useConfig(): HomeDrawerConfig
-					}
-				}>('MobileHomeDrawerExperiment'),
-				({ MobileHomeDrawerExperiment }) => {
-					for (const key of ['getConfig', 'useConfig'] as const)
-						cleanup(
-							after(MobileHomeDrawerExperiment, key, config => ({
-								...config,
-								enableHome: false,
-								landOnHome: false,
-								enablePeekHint: false,
-							})),
-						)
-				},
-			),
-		)
+		if (!releaseDrawer)
+			cleanup(
+				getModules(
+					withProps<{
+						MobileHomeDrawerExperiment: {
+							getConfig(): HomeDrawerConfig
+							useConfig(): HomeDrawerConfig
+						}
+					}>('MobileHomeDrawerExperiment'),
+					({ MobileHomeDrawerExperiment }) => {
+						for (const key of ['getConfig', 'useConfig'] as const)
+							cleanup(
+								after(MobileHomeDrawerExperiment, key, config => ({
+									...config,
+									enableHome: false,
+									landOnHome: false,
+									enablePeekHint: false,
+								})),
+							)
+					},
+				),
+			)
 
 		// Patch width and backdrop before Discord caches their default imports.
 		cleanup(

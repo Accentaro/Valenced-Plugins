@@ -27,6 +27,7 @@ import * as Native from 'react-native'
 import { createDragMotion } from './drag'
 import { focusMenus } from './focus'
 import { reportActionFailure } from './index'
+import { labelFor } from './labels'
 import { createDrawerMotion } from './motion'
 import { getNative, withStoreDependencies } from './native'
 import { DefaultSettings } from './settings'
@@ -1294,13 +1295,14 @@ export function createServerDrawer(
 			const muted: string = useToken(semanticColors.TEXT_MUTED)
 			const folder = item.kind === 'folder'
 			const selected = !folder && item.id === selectedId
-			const label = item.name ?? (compactSize ? 'Server folder' : 'Folder')
+			const label =
+				item.name ?? labelFor(compactSize ? 'Server folder' : 'Folder')
 			const accessibilityLabel =
 				label +
 				(item.mentionCount > 0
 					? `, ${item.mentionCount} mentions`
 					: item.unread
-						? ', unread'
+						? `, ${labelFor('unread')}`
 						: '')
 			const artwork = (
 				<Artwork
@@ -1426,7 +1428,7 @@ export function createServerDrawer(
 				return (
 					<View style={style}>
 						<TextInput
-							accessibilityLabel="Folder name"
+							accessibilityLabel={labelFor('Folder name')}
 							autoFocus
 							selectTextOnFocus
 							maxLength={100}
@@ -1457,12 +1459,12 @@ export function createServerDrawer(
 			return (
 				<Pressable
 					accessibilityRole="button"
-					accessibilityLabel={`Rename folder: ${folder.name ?? 'Folder'}`}
+					accessibilityLabel={`Rename folder: ${folder.name ?? labelFor('Folder')}`}
 					onPress={() => setEditing('editing')}
 					style={style}
 				>
 					<Design.Text numberOfLines={1} variant="heading-lg/bold">
-						{folder.name || 'Folder'}
+						{folder.name || labelFor('Folder')}
 					</Design.Text>
 				</Pressable>
 			)
@@ -1475,7 +1477,7 @@ export function createServerDrawer(
 			filter = false,
 		}: t.TabsProps<Value>) {
 			const items = useMemo(
-				() => options.map(([id, label]) => ({ id, label })),
+				() => options.map(([id, label]) => ({ id, label: labelFor(label) })),
 				[options],
 			)
 			const index = items.findIndex(item => item.id === value)
@@ -2558,7 +2560,9 @@ export function createServerDrawer(
 					>
 						<View style={styles.searchRow}>
 							<SearchInput
-								placeholder={`Search ${viewLabel}`}
+								placeholder={labelFor(
+									servers ? 'Search servers' : 'Search direct messages',
+								)}
 								value={query}
 								onChange={value => setUi({ query: value })}
 								returnKeyType="search"
@@ -2610,10 +2614,17 @@ export function createServerDrawer(
 														style={{ textAlign: 'center' }}
 													>
 														{query.trim()
-															? `No ${viewLabel} match your search`
+															? labelFor(
+																	'No matches found',
+																	`No ${viewLabel} match your search`,
+																)
 															: filter === 'unread'
-																? "You're all caught up"
-																: `No ${viewLabel} to show`}
+																? labelFor("You're all caught up")
+																: labelFor(
+																		servers
+																			? 'No servers to show'
+																			: 'No direct messages to show',
+																	)}
 													</Design.Text>
 												</View>
 											}
@@ -2769,7 +2780,7 @@ export function createServerDrawer(
 											accessibilityState={{ expanded: expanded }}
 											accessibilityActions={[
 												{
-													label: expanded ? 'Collapse' : 'Expand',
+													label: labelFor(expanded ? 'Collapse' : 'Expand'),
 													name: 'activate',
 												},
 											]}
@@ -2869,11 +2880,11 @@ export function createServerDrawer(
 													<Pressable
 														accessibilityRole="button"
 														onPress={() => changeView('dms', true)}
-														accessibilityLabel={`Direct Messages${
+														accessibilityLabel={`${labelFor('Direct Messages')}${
 															data.directMessageBadge.mentionCount > 0
 																? `, ${data.directMessageBadge.mentionCount} mentions`
 																: data.directMessageBadge.unread
-																	? ', unread'
+																	? `, ${labelFor('unread')}`
 																	: ''
 														}`}
 														style={[
@@ -2888,7 +2899,7 @@ export function createServerDrawer(
 														<Badge state={data.directMessageBadge} compact />
 													</Pressable>
 													<Icon
-														label="View all servers"
+														label={labelFor('View all servers')}
 														onPress={() => setDrawerOpen(true)}
 														name="GridSquareIcon"
 														color={dockIcon}
@@ -2943,7 +2954,7 @@ export function createServerDrawer(
 														/>
 													)}
 													<Icon
-														label={`Switch to ${grid ? 'list' : 'grid'} view`}
+														label={labelFor(grid ? 'List view' : 'Grid view')}
 														onPress={() =>
 															jsonStorage.set(
 																view === 'dms'
@@ -2961,8 +2972,8 @@ export function createServerDrawer(
 													<Icon
 														label={
 															view === 'servers'
-																? 'Create a server'
-																: 'Start a direct message'
+																? labelFor('Create a server')
+																: labelFor('Start a direct message')
 														}
 														onPress={() =>
 															open(

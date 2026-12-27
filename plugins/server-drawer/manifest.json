@@ -5,10 +5,14 @@
 	"description": "A compact server dock with a searchable server and DM drawer, folders, and drag and drop.",
 	"author": "Benjii <463702169443368970>",
 	"icon": "ServersIcon",
-	"version": "1.0.12",
+	"version": "1.0.13",
 	"dependencies": {
 		"valenced.api": {
 			"version": ">=1 <2"
+		},
+		"dev.cocobo1.easy-experiments": {
+			"version": ">=1.1.1 <2",
+			"optional": true
 		},
 		"discord": {
 			"version": ">=358.15"

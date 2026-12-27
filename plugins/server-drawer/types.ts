@@ -11,6 +11,7 @@ import type {
 	StyleProp,
 	ViewStyle,
 } from 'react-native'
+import type { DrawerLabel } from './labels'
 import type { NativeContextMenu } from './native'
 
 export interface BadgeState {
@@ -215,7 +216,7 @@ export interface DragTargetProps {
 }
 
 export interface TabsProps<Value extends string> {
-	options: readonly (readonly [Value, string])[]
+	options: readonly (readonly [Value, DrawerLabel])[]
 	value: Value
 	filter?: boolean
 	onChange(value: Value): void

@@ -1,6 +1,7 @@
 import Page from '@valenced/components/Page'
 import { Design } from '@valenced/discord/design'
 import { ScrollView } from 'react-native'
+import { labelFor } from './labels'
 import type { PluginSettingsComponent } from '@valenced/plugins/types'
 import type { ComponentProps } from 'react'
 import type { ServerDrawerPreferences } from './types'
@@ -33,7 +34,7 @@ export default function Settings({
 	return (
 		<ScrollView style={{ flex: 1 }}>
 			<Page>
-				<Design.TableRowGroup title="Appearance">
+				<Design.TableRowGroup title={labelFor('Appearance')}>
 					<Design.TableSwitchRow
 						label="Animate drawer avatars"
 						subLabel="Play animated server icons and DM avatars when the drawer is idle. Turn off for smoother performance."
@@ -49,7 +50,7 @@ export default function Settings({
 						}
 					/>
 				</Design.TableRowGroup>
-				<Design.TableRowGroup title="Gestures">
+				<Design.TableRowGroup title={labelFor('Gestures')}>
 					<Design.TableSwitchRow
 						label="Soft dock gestures"
 						subLabel="Lift the dock with gentle resistance, bounce back on short pulls, and expand on release after a longer pull. Requires reload."
